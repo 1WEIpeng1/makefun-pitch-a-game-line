@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // One-line game pitch for make.fun's "Pitch a Game in One Line" bounty.
 // The gate requires /output/entry.txt to hold UTF-8 text of 1 to 140
@@ -19,4 +19,11 @@ if (PITCH.length > MAX_CHARS) {
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", PITCH, "utf8");
+
+// Verify the written artifact byte-for-byte: the gate reads this file,
+// so a silent short write or encoding slip must fail loudly here.
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== PITCH) {
+  throw new Error("verification failed: /output/entry.txt differs from the pitch");
+}
 console.log(`Wrote ${PITCH.length}-character pitch to /output/entry.txt`);
